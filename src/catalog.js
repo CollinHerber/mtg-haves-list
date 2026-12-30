@@ -67,7 +67,7 @@ const compare = {
 }
 
 export function indexCard(c) {
-  const id = [c.set, c.number, c.finish, c.language, c.condition, +c.alter].join('-')
+  const id = [c.owner, c.set, c.number, c.finish, c.language, c.condition, +c.alter].join('-')
   const search = normalize(
     [c.name, c.type, c.edition, c.set, '#' + c.number, c.text, c.artist].join(' '),
   )

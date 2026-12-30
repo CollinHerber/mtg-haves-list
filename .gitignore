@@ -2,6 +2,10 @@ node_modules/
 dist/
 public/cards.json
 *.csv
+!collections/levi.csv
+!collections/collin.csv
+!collections/tyler.csv
+!collections/katie.csv
 *.gz
 __pycache__/
 .env*

@@ -58,7 +58,7 @@
       <h2 id="card-title">{card.name}</h2>
       <p class="text-sm text-slate-600">{card.edition}</p>
       <div class="tags flex flex-wrap gap-1.5 my-4">
-        {#each [card.count + ' for trade', finishes[card.finish], card.condition, card.language, ...(card.alter ? ['Altered'] : [])] as label}
+        {#each [card.owner, card.count + ' for trade', finishes[card.finish], card.condition, card.language, ...(card.alter ? ['Altered'] : [])] as label}
           <span>{label}</span>
         {/each}
       </div>

@@ -3,34 +3,17 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { indexCard, select, defaults } from '../src/catalog.js'
 
-const inventory = readFileSync('collection.jsonl', 'utf8')
-  .trim()
-  .split('\n')
-  .map((line) => JSON.parse(line))
 const data = JSON.parse(readFileSync('public/cards.json', 'utf8'))
 
-test('published cards correspond to the public inventory', () => {
+test('published entries have unique, owner-specific IDs and positive trade counts', () => {
   const ids = new Set()
-  assert.equal(inventory.length, data.cards.length)
-  assert.match(data.date, /^\d{4}-\d{2}-\d{2}$/)
-  for (const [i, row] of inventory.entries()) {
-    assert.deepEqual(Object.keys(row).sort(), [
-      'alter',
-      'condition',
-      'count',
-      'finish',
-      'language',
-      'name',
-      'number',
-      'set',
-    ])
-    const card = data.cards[i]
-    for (const key in row) assert.equal(card[key], row[key])
-    assert.ok(row.count > 0)
-    assert.match(card.images[0], /^front\//)
+  for (const card of data.cards) {
+    assert.ok(data.owners.includes(card.owner))
+    assert.ok(card.count > 0)
+    assert.ok(card.images[0].startsWith('front/'))
     ids.add(indexCard(card).id)
   }
-  assert.equal(ids.size, inventory.length)
+  assert.equal(ids.size, data.cards.length)
 })
 
 const sample = [

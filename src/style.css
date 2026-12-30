@@ -454,36 +454,6 @@ article {
   font-size: 12px;
   line-height: 1.25;
 }
-.save {
-  display: grid;
-  place-items: center;
-  color: #4a5770;
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-}
-.gallery .save {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  background: #0b1226ee;
-  color: white;
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-.save.marked,
-.save:hover {
-  color: #b87f2a;
-}
-.gallery .save.marked,
-.gallery .save:hover {
-  color: #ffda8d;
-}
-.gallery article:hover .save,
-.gallery .save:focus-visible,
-.gallery .save.marked {
-  opacity: 1;
-}
 .list article {
   display: flex;
   align-items: center;
@@ -788,12 +758,6 @@ footer a {
     bottom: 24px;
     font-size: 11px;
   }
-  .gallery .save {
-    top: 5px;
-    right: 5px;
-    height: 28px;
-    width: 28px;
-  }
   .gallery .art {
     margin-bottom: 4px;
   }
@@ -843,5 +807,180 @@ footer a {
   * {
     transition: none !important;
     animation: none !important;
+  }
+}
+
+.owners {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 22px;
+  min-height: 58px;
+}
+.owners button,
+.save,
+.source {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.owners button,
+.save {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: white;
+  height: 36px;
+  padding: 0 18px;
+}
+.owners button:hover,
+.save:hover {
+  background: #e5eaf2;
+}
+.owners button[aria-pressed='true'],
+.save.marked {
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+}
+.owners i,
+.source i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.Levi {
+  background: #9673d3;
+}
+.Collin {
+  background: #4695dd;
+}
+.Tyler {
+  background: #41ad8d;
+}
+.Katie {
+  background: #e2845c;
+}
+.controls {
+  padding-top: 17px;
+}
+.gallery .entry {
+  position: relative;
+}
+.gallery .qty {
+  bottom: 69px;
+}
+.gallery .source {
+  justify-self: start;
+  margin-top: 7px;
+  line-height: 31px;
+}
+.gallery .save {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+}
+.save {
+  height: 31px;
+  font-size: 13px;
+  padding: 0 12px;
+  gap: 4px;
+  min-width: 71px;
+  flex: none;
+}
+.list .entry {
+  grid-template-columns: 44px minmax(0, 1.3fr) minmax(0, 1fr) 42px 90px 90px;
+}
+.list .source {
+  grid-row: 1/3;
+  grid-column: 5;
+}
+@media (max-width: 900px) {
+  .list .entry {
+    grid-template-columns: 40px minmax(0, 1fr) 34px 74px 72px;
+  }
+  .list .source {
+    grid-column: 4;
+  }
+}
+@media (max-width: 700px) {
+  .owners {
+    gap: 6px;
+    justify-content: space-between;
+    min-height: 49px;
+    padding-top: 15px;
+  }
+  .owners button {
+    font-size: 13px;
+    gap: 5px;
+    padding: 0 9px;
+    height: 34px;
+  }
+  .controls {
+    padding-top: 14px;
+  }
+  .list .entry {
+    grid-template-columns: 34px minmax(0, 1fr) 60px;
+  }
+  .list .art {
+    grid-row: 1/4;
+  }
+  .list .source {
+    grid-column: 2;
+    grid-row: 3;
+    justify-content: flex-start;
+    font-size: 12px;
+  }
+  .list .qty {
+    grid-column: 3;
+    grid-row: 2/4;
+    text-align: right;
+  }
+  .list .price {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .save {
+    padding: 0 8px;
+    font-size: 12px;
+    min-width: 60px;
+  }
+  .gallery .source {
+    font-size: 13px;
+  }
+  .gallery .qty {
+    bottom: 66px;
+  }
+}
+@media (max-width: 415px) {
+  .owners button {
+    font-size: 12px;
+    padding: 0 7px;
+  }
+  .owners i {
+    width: 7px;
+    height: 7px;
+  }
+  .brand img {
+    display: none;
+  }
+}
+@media (max-width: 355px) {
+  .owners i {
+    display: none;
+  }
+  .owners button {
+    padding: 0 6px;
+  }
+  .brand {
+    font-size: 17px;
+  }
+  nav {
+    gap: 6px;
+  }
+  nav button {
+    font-size: 12px;
   }
 }

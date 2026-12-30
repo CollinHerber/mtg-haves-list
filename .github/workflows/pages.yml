@@ -2,6 +2,8 @@ name: Publish collection
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   schedule:
     - cron: '41 13 * * *'
   workflow_dispatch:
@@ -10,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: pages-${{ github.event.pull_request.number || 'publish' }}
   cancel-in-progress: false
 
 jobs:
@@ -26,12 +28,15 @@ jobs:
       - run: npm ci
       - name: Fetch printing details and market prices
         run: python3 scripts/collection.py
+      - run: python3 -m unittest discover -s tests
       - run: npm test
       - run: npm run build
       - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request'
         with:
           path: dist
   deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     permissions:
       pages: write

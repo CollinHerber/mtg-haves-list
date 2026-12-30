@@ -10,15 +10,24 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
-INVENTORY = ROOT / "collection.jsonl"
+INVENTORY = ROOT / "collections"
+OWNERS = ("Levi", "Collin", "Tyler", "Katie")
+COLUMNS = ("Count", "Tradelist Count", "Edition", "Collector Number", "Foil", "Name",
+           "Condition", "Language", "Alter", "Proxy")
 BULK = "https://api.scryfall.com/bulk-data/default-cards"
 AGENT = "MTGHaves/1.0 (+https://github.com/CollinHerber/mtg-haves-list)"
 
 
-def import_csv(path):
+def read_inventory(path, owner):
     inventory = Counter()
     with open(path, newline="", encoding="utf-8-sig") as source:
-        for row in csv.DictReader(source):
+        reader = csv.DictReader(source)
+        missing = set(COLUMNS) - set(reader.fieldnames or [])
+        if missing:
+            raise ValueError(f"{path.name}: missing columns {sorted(missing)}")
+        for row in reader:
+            if None in row or any(row[col] is None for col in COLUMNS):
+                raise ValueError(f"{path.name} line {reader.line_num}: malformed CSV")
             # Only allow public inventory attributes. Never include costs, tags or timestamps.
             count = int(row["Tradelist Count"])
             if not 0 <= count <= int(row["Count"]):
@@ -28,14 +37,33 @@ def import_csv(path):
             key = (row["Edition"].lower(), row["Collector Number"], row["Foil"] or "nonfoil",
                    row["Name"], row["Condition"], row["Language"], row["Alter"].lower() == "true")
             inventory[key] += count
-    if not inventory:
-        raise ValueError("No tradable cards found")
     keys = ("set", "number", "finish", "name", "condition", "language", "alter")
-    with INVENTORY.open("w", encoding="utf8", newline="\n") as dest:
-        for key, count in sorted(inventory.items()):
-            record = dict(zip(keys, key), count=count)
-            print(json.dumps(record, ensure_ascii=False, separators=(",", ":")), file=dest)
-    print(f"{sum(inventory.values()):,} copies, {len(inventory):,} entries")
+    return [dict(zip(keys, key), count=count, owner=owner) for key, count in sorted(inventory.items())]
+
+
+def import_csv(path, owner):
+    rows = read_inventory(path, owner)
+    if not rows:
+        raise ValueError("No tradable cards found. Check Moxfield's Tradelist Count.")
+    INVENTORY.mkdir(exist_ok=True)
+    with (INVENTORY / f"{owner.lower()}.csv").open("w", encoding="utf8", newline="") as dest:
+        writer = csv.writer(dest, lineterminator="\n")
+        writer.writerow(COLUMNS)
+        for row in rows:
+            writer.writerow([row["count"], row["count"], row["set"], row["number"],
+                             "" if row["finish"] == "nonfoil" else row["finish"], row["name"],
+                             row["condition"], row["language"], row["alter"], False])
+
+
+def all_rows():
+    files = {owner: INVENTORY / f"{owner.lower()}.csv" for owner in OWNERS}
+    unexpected = set(INVENTORY.glob("*.csv")) - set(files.values())
+    if unexpected:
+        raise ValueError(f"Unexpected CSVs: {unexpected}")
+    for owner, path in files.items():
+        rows = read_inventory(path, owner)
+        print(f"{owner}: {sum(row['count'] for row in rows):,} copies, {len(rows):,} entries")
+        yield from rows
 
 
 def fetch(url):
@@ -71,7 +99,7 @@ def card_data(row, card):
 
 
 def build(archive, date):
-    rows = [json.loads(line) for line in INVENTORY.read_text(encoding="utf8").splitlines()]
+    rows = list(all_rows())
     needed = {(row["set"], row["number"]) for row in rows}
     matches = {}
     with gzip.open(archive, "rb") as source:
@@ -85,13 +113,14 @@ def build(archive, date):
     cards = [card_data(row, matches[row["set"], row["number"]]) for row in rows]
     dest = ROOT / "public" / "cards.json"
     dest.parent.mkdir(exist_ok=True)
-    dest.write_text(json.dumps({"date": date, "cards": cards}, ensure_ascii=False,
+    dest.write_text(json.dumps({"date": date, "owners": OWNERS, "cards": cards}, ensure_ascii=False,
                                separators=(",", ":")), encoding="utf8")
     print(f"{len(cards):,} matched, {sum(bool(c['usd']) for c in cards):,} with USD prices ({date})")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--owner", choices=OWNERS, type=str.capitalize)
     parser.add_argument("--import-csv", type=Path, help="replace the public inventory")
     parser.add_argument("--archive", type=Path, help="local Scryfall default cards JSONL gzip")
     parser.add_argument("--date", help="snapshot date for local archive (YYYY-MM-DD)")
@@ -99,7 +128,9 @@ if __name__ == "__main__":
     if args.archive and not args.date:
         parser.error("--date is required with --archive")
     if args.import_csv:
-        import_csv(args.import_csv)
+        if not args.owner:
+            parser.error("--owner is required with --import-csv")
+        import_csv(args.import_csv, args.owner)
     with tempfile.TemporaryDirectory() as temp:
         if args.archive:
             build(args.archive, args.date)
