@@ -1,0 +1,36 @@
+{
+  "name": "mtg-haves-list",
+  "version": "1.0.0",
+  "description": "Searchable Magic: The Gathering collection built from a Moxfield export",
+  "scripts": {
+    "test": "node --test",
+    "build": "vite build",
+    "dev": "vite",
+    "preview": "vite preview",
+    "format": "prettier --plugin prettier-plugin-svelte --single-quote --no-semi --print-width 105 --write src tests vite.config.js index.html"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CollinHerber/mtg-haves-list.git"
+  },
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/CollinHerber/mtg-haves-list/issues"
+  },
+  "homepage": "https://github.com/CollinHerber/mtg-haves-list#readme",
+  "private": true,
+  "devDependencies": {
+    "@fontsource-variable/dm-sans": "^6.0.1",
+    "@fontsource-variable/source-serif-4": "^6.0.2",
+    "@lucide/svelte": "0.577.0",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "keyrune": "^3.20.0",
+    "mana-font": "^1.18.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-svelte": "^4.2.0",
+    "svelte": "^5.64.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.6"
+  }
+}
